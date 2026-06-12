@@ -1,0 +1,215 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Mini Game Hub</title>
+<style>
+body {
+  margin: 0;
+  font-family: Arial, sans-serif;
+  background: linear-gradient(135deg, #0f2027, #203a43, #2c5364);
+  color: white;
+  text-align: center;
+}
+
+/* MENU */
+#menu {
+  padding-top: 100px;
+}
+
+button {
+  padding: 15px 25px;
+  margin: 10px;
+  font-size: 18px;
+  border: none;
+  border-radius: 10px;
+  cursor: pointer;
+  transition: 0.3s;
+}
+
+button:hover {
+  transform: scale(1.1);
+}
+
+/* QUIZ */
+#quizBox, #carGame {
+  display: none;
+  padding: 20px;
+}
+
+.question {
+  font-size: 22px;
+  margin-bottom: 20px;
+}
+
+.option {
+  display: block;
+  margin: 10px auto;
+  width: 200px;
+  background: #00c6ff;
+  color: black;
+}
+
+/* CAR GAME */
+#road {
+  width: 200px;
+  height: 400px;
+  margin: auto;
+  background: #222;
+  position: relative;
+  overflow: hidden;
+  border: 3px solid white;
+}
+
+#car {
+  width: 40px;
+  height: 60px;
+  background: red;
+  position: absolute;
+  bottom: 10px;
+  left: 80px;
+}
+
+.enemy {
+  width: 40px;
+  height: 60px;
+  background: yellow;
+  position: absolute;
+  top: -60px;
+}
+</style>
+</head>
+
+<body>
+
+<h1>🎮 MINI GAME HUB</h1>
+
+<!-- MENU -->
+<div id="menu">
+  <button onclick="startQuiz()">🧠 Quiz Game</button>
+  <button onclick="startCar()">🚗 Car Dodge</button>
+</div>
+
+<!-- QUIZ GAME -->
+<div id="quizBox">
+  <h2>Quiz Game</h2>
+  <div id="question" class="question"></div>
+  <button class="option" onclick="checkAnswer(0)"></button>
+  <button class="option" onclick="checkAnswer(1)"></button>
+  <button class="option" onclick="checkAnswer(2)"></button>
+  <p id="result"></p>
+  <button onclick="backMenu()">⬅ Back</button>
+</div>
+
+<!-- CAR GAME -->
+<div id="carGame">
+  <h2>Car Dodge Game</h2>
+  <p>Use ← → arrow keys</p>
+  <div id="road">
+    <div id="car"></div>
+  </div>
+  <p id="score">Score: 0</p>
+  <button onclick="backMenu()">⬅ Back</button>
+</div>
+
+<script>
+/* MENU */
+function startQuiz() {
+  document.getElementById("menu").style.display = "none";
+  document.getElementById("quizBox").style.display = "block";
+  loadQuestion();
+}
+
+function startCar() {
+  document.getElementById("menu").style.display = "none";
+  document.getElementById("carGame").style.display = "block";
+  startCarGame();
+}
+
+function backMenu() {
+  location.reload();
+}
+
+/* QUIZ GAME */
+let questions = [
+  {q:"What is 5 + 3?", a:["5","8","10"], correct:1},
+  {q:"Capital of UAE?", a:["Dubai","Abu Dhabi","Sharjah"], correct:1},
+  {q:"HTML stands for?", a:["Hyper Text Markup Language","Hot Mail","High Text"], correct:0}
+];
+
+let current = 0;
+
+function loadQuestion() {
+  let q = questions[current];
+  document.getElementById("question").innerText = q.q;
+  let btns = document.getElementsByClassName("option");
+  for (let i=0;i<3;i++) {
+    btns[i].innerText = q.a[i];
+  }
+  document.getElementById("result").innerText = "";
+}
+
+function checkAnswer(i) {
+  if (i === questions[current].correct) {
+    document.getElementById("result").innerText = "✅ Correct!";
+  } else {
+    document.getElementById("result").innerText = "❌ Wrong!";
+  }
+  current++;
+  if (current < questions.length) {
+    setTimeout(loadQuestion, 1000);
+  } else {
+    setTimeout(()=> {
+      document.getElementById("result").innerText = "🎉 Quiz Finished!";
+    },1000);
+  }
+}
+
+/* CAR GAME */
+let car, enemy, score = 0;
+let pos = 80;
+
+function startCarGame() {
+  car = document.getElementById("car");
+  enemy = document.createElement("div");
+  enemy.classList.add("enemy");
+  document.getElementById("road").appendChild(enemy);
+
+  document.addEventListener("keydown", moveCar);
+  moveEnemy();
+}
+
+function moveCar(e) {
+  if (e.key === "ArrowLeft" && pos > 0) pos -= 20;
+  if (e.key === "ArrowRight" && pos < 160) pos += 20;
+  car.style.left = pos + "px";
+}
+
+function moveEnemy() {
+  let y = -60;
+  let x = Math.floor(Math.random()*160);
+
+  enemy.style.left = x + "px";
+
+  let drop = setInterval(() => {
+    y += 5;
+    enemy.style.top = y + "px";
+
+    // collision
+    if (y > 300 && Math.abs(pos - x) < 40) {
+      alert("💥 Game Over! Score: " + score);
+      location.reload();
+    }
+
+    if (y > 400) {
+      score++;
+      document.getElementById("score").innerText = "Score: " + score;
+      y = -60;
+      x = Math.floor(Math.random()*160);
+    }
+  }, 30);
+}
+</script>
+
+</body>
+</html>
